@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>咸鱼 AI 客服助手</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --primary: #FF6B35;
+      --primary-light: #FFF0EB;
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #666666;
+      --text-light: #999999;
+      --border: #EEEEEE;
+      --success: #07C160;
+      --warning: #FFB800;
+      --danger: #FF4D4F;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      padding-bottom: 12px;
+    }
+
+    .header-desc {
+      font-size: 12px;
+      opacity: 0.85;
+      text-align: center;
+      padding-bottom: 4px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      padding: 0 8px 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: white;
+      border-bottom-color: white;
+    }
+
+    /* ===== Main Content ===== */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+
+    /* ===== Tab Panels ===== */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===== Input ===== */
+    .input-area {
+      width: 100%;
+      min-height: 100px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+
+    .input-area:focus { border-color: var(--primary); }
+    .input-area::placeholder { color: var(--text-light); }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-light);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* ===== Style Chips ===== */
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ===== Reply Options ===== */
+    .reply-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .reply-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .reply-item:hover { border-color: var(--primary); }
+
+    .reply-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .reply-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .reply-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #e85a28; }
+
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-block {
+      width: 100%;
+      justify-content: center;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 12px;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(0,0,0,0.78);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Settings Panel ===== */
+    .settings-section {
+      margin-bottom: 20px;
+    }
+
+    .settings-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .settings-item:last-child { border-bottom: none; }
+
+    .settings-arrow {
+      color: var(--text-light);
+      font-size: 18px;
+    }
+
+    .settings-desc {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    /* ===== FAQ List (Offline Mode) ===== */
+    .faq-item {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .faq-item:active { transform: scale(0.98); background: var(--primary-light); }
+
+    .faq-q {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .faq-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .faq-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text-light);
+    }
+
+    /* ===== Template List ===== */
+    .template-item {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .template-content {
+      flex: 1;
+    }
+
+    .template-type {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .template-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px 16px 0 0;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      padding-bottom: 40px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      font-size: 24px;
+      color: var(--text-light);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* ===== Bottom Action Bar ===== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+      z-index: 50;
+    }
+
+    /* ===== Mode Selector ===== */
+    .mode-switcher {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    /* ===== Stat badges ===== */
+    .stat-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-badge {
+      flex: 1;
+      background: var(--primary-light);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ===== Empty state ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .empty-text {
+      font-size: 14px;
+    }
+
+    /* ===== Loading ===== */
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .loading-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-light);
+      animation: bounce 1.2s infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(1); opacity: 0.5; }
+      40% { transform: scale(1.3); opacity: 1; }
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 0; }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 481px) {
+      body { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-title">咸鱼 AI 客服助手</div>
+  <div class="header-desc">离线留客 · 在线辅助 · 即开即用</div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="online">💬 在线辅助</button>
+    <button class="tab-btn" data-tab="offline">📋 离线兜底</button>
+    <button class="tab-btn" data-tab="settings">⚙️ 设置</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- ===== Tab: 在线辅助 ===== -->
+  <div class="tab-panel active" id="panel-online">
+    <!-- 统计 -->
+    <div class="stat-row">
+      <div class="stat-badge">
+        <div class="stat-num" id="stat-replies">0</div>
+        <div class="stat-label">今日回复</div>
+      </div>
+      <div class="stat-badge">
+        <div class="stat-num" id="stat-copied">0</div>
+        <div class="stat-label">已复制</div>
+      </div>
+      <div class="stat-badge">
+        <div class="stat-num" id="stat-saved">0</div>
+        <div class="stat-label">省时(分钟)</div>
+      </div>
+    </div>
+
+    <!-- 输入买家消息 -->
+    <div class="card">
+      <div class="card-title">📩 买家消息</div>
+      <textarea class="input-area" id="buyerMsg" placeholder="粘贴买家消息或描述买家意图…&#10;例如：还能便宜吗？或者：这个还卖吗？"></textarea>
+    </div>
+
+    <!-- 选择风格 -->
+    <div class="card">
+      <div class="card-title">🎨 回复风格</div>
+      <div class="chip-group" id="styleGroup">
+        <div class="chip selected" data-style="friendly">亲切友好型</div>
+        <div class="chip" data-style="professional">专业严谨型</div>
+        <div class="chip" data-style="playful">俏皮活泼型</div>
+      </div>
+    </div>
+
+    <!-- 生成按钮 -->
+    <button class="btn btn-primary btn-block" id="generateBtn" onclick="generateReplies()">
+      ✨ 生成回复选项
+    </button>
+
+    <!-- 回复结果区 -->
+    <div id="repliesArea" style="margin-top: 16px;"></div>
+  </div>
+
+  <!-- ===== Tab: 离线兜底 ===== -->
+  <div class="tab-panel" id="panel-offline">
+    <!-- 说明 -->
+    <div class="card" style="background: #FFF7E6; border: 1px solid #FFE59E;">
+      <div style="font-size:13px; color:#B37600; line-height:1.6;">
+        💡 <strong>离线兜底模式说明：</strong><br>
+        提前设置好各类常见问题的回复话术。商家离线时，只需选中对应话术，一键复制发送到闲鱼。
+      </div>
+    </div>
+
+    <!-- 离线欢迎语 -->
+    <div class="card">
+      <div class="card-title">🏠 离线欢迎语</div>
+      <div id="offlineWelcomeDisplay" style="font-size:14px; line-height:1.6; color:var(--text); margin-bottom:10px;">
+        点击编辑设置离线欢迎语…
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="openOfflineWelcome()">编辑欢迎语</button>
+    </div>
+
+    <!-- 分类话术 -->
+    <div class="card-title" style="margin-top:4px;">📂 常见问题话术（点击复制）</div>
+
+    <div id="faqList"></div>
+
+    <div style="margin-top: 12px;">
+      <button class="btn btn-primary btn-block" onclick="openAddFAQ()">+ 添加自定义话术</button>
+    </div>
+  </div>
+
+  <!-- ===== Tab: 设置 ===== -->
+  <div class="tab-panel" id="panel-settings">
+
+    <div class="card">
+      <div class="settings-section">
+        <div class="settings-label">📝 话术管理</div>
+        <div class="settings-item" onclick="openFAQManager()">
+          <div>
+            <div>管理常见问题话术</div>
+            <div class="settings-desc">添加/编辑/删除预设回复模板</div>
+          </div>
+          <div class="settings-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="openOfflineWelcome()">
+          <div>
+            <div>离线欢迎语</div>
+            <div class="settings-desc">买家首次联系时的自动回复</div>
+          </div>
+          <div class="settings-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="openImportExport()">
+          <div>
+            <div>导入 / 导出设置</div>
+            <div class="settings-desc">备份或迁移你的话术数据</div>
+          </div>
+          <div class="settings-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="settings-section">
+        <div class="settings-label">🤖 AI 配置（进阶）</div>
+        <div class="settings-item" onclick="openAIConfig()">
+          <div>
+            <div>AI API 设置</div>
+            <div class="settings-desc">接入 AI 自动生成回复（更智能）</div>
+          </div>
+          <div class="settings-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="settings-section">
+        <div class="settings-label">🗑️ 数据管理</div>
+        <div class="settings-item" onclick="clearHistory()">
+          <div>
+            <div style="color:var(--danger);">清空历史记录</div>
+            <div class="settings-desc">清除今日回复统计</div>
+          </div>
+          <div class="settings-arrow" style="color:var(--danger);">›</div>
+        </div>
+        <div class="settings-item" onclick="resetAll()">
+          <div>
+            <div style="color:var(--danger);">重置所有设置</div>
+            <div class="settings-desc">恢复默认话术，清空所有数据</div>
+          </div>
+          <div class="settings-arrow" style="color:var(--danger);">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px; font-size:12px; color:var(--text-light);">
+      咸鱼 AI 客服助手 v1.0<br>
+      数据仅保存在本地，不会上传
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+/* ===================================================
+   状态
+=================================================== */
+let state = {
+  selectedStyle: 'friendly',
+  stats: { replies: 0, copied: 0, saved: 0 },
+  faqList: [],
+  offlineWelcome: '',
+  aiConfig: { provider: 'zhipu', apiKey: '', enabled: false }
+};
+
+/* ===================================================
+   工具函数
+=================================================== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function save(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function load(key, defaultVal) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : defaultVal;
+  } catch { return defaultVal; }
+}
+
+/* ===================================================
+   Tab 切换
+=================================================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ===================================================
+   风格选择
+=================================================== */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    state.selectedStyle = chip.dataset.style;
+  });
+});
+
+/* ===================================================
+   回复话术模板库（硬编码MVP版本）
+=================================================== */
+const TEMPLATES = {
+  // 议价相关
+  price: {
+    label: '💰 议价',
+    templates: [
+      {
+        q: '能便宜点吗？',
+        a: {
+          friendly: '亲，已经是很实在的价格啦～薄利多销嘛，质量您放心，支持验货哦，有问题随时退！',
+          professional: '您好，本店定价已接近成本价，质量保障是首要原则。暂不接受议价，请理解。如有质量问题，支持退换。',
+          playful: '哈哈亲，价格已经很可爱啦！再低我就要吃土了😭 买两件可以包邮哦，要不要看看别的？'
+        }
+      },
+      {
+        q: '能不能再便宜点？',
+        a: {
+          friendly: '亲真的很想要的话…我去跟仓库申请一下，看能不能给您申请一个小优惠，稍等哦～',
+          professional: '您的需求我已记录，我会尽量为您争取更优惠的价格。请稍候，我核实后第一时间回复您。',
+          playful: '哎呀被发现了！我偷偷给您抹个零头🎁 成交不？'
+        }
+      },
+      {
+        q: '包邮吗？',
+        a: {
+          friendly: '亲，大多是包邮的哦～部分偏远地区需要补一点点运费，下单的时候会自动显示的～',
+          professional: '本店商品全国大部分地区包邮，港澳台及偏远地区需补运费，详情以下单页面显示为准。',
+          playful: '大部分宝贝都是包邮哒！偏远地区的话补个零头就好啦～'
+        }
+      }
+    ]
+  },
+  // 商品咨询
+  product: {
+    label: '🛍️ 商品咨询',
+    templates: [
+      {
+        q: '这个还在吗？',
+        a: {
+          friendly: '在的呢亲！看中就直接拍哦，我尽快给您发货～有什么问题随时问我就好 😊',
+          professional: '商品在售，欢迎购买。我将在您付款后24小时内发货，如有疑问请咨询。',
+          playful: '在的在的！还在等有缘人呢～快到碗里来！✨'
+        }
+      },
+      {
+        q: '什么时候发货？',
+        a: {
+          friendly: '亲，一般当天下午4点前付款的当天发，4点后的第二天发～周末也可能发哦！',
+          professional: '工作日16:00前付款当日发货，16:00后次日发货。周末如无特殊情况照常发货。',
+          playful: '下午4点前下单当天发！超快🚀 周末也在发货哦～'
+        }
+      },
+      {
+        q: '实物跟图片一样吗？',
+        a: {
+          friendly: '亲，实物和图片是一致哒！都是实物拍摄，没有修图，您放心～收到有任何问题包退换！',
+          professional: '本店所有商品均为实物拍摄，力求还原真实细节。如收到与描述不符，支持无理由退换。',
+          playful: '都是俺亲手拍的照📸 所见即所得！有差距你尽管来找我～'
+        }
+      },
+      {
+        q: '有瑕疵吗？',
+        a: {
+          friendly: '亲，我会在详情页标注清楚瑕疵情况的哦～如果您没看到描述，那基本就是完美品相！可以放心拍～',
+          professional: '商品详情页会如实标注瑕疵情况。如无特殊标注，则视为品相完好。收到后可验货，有疑义可退换。',
+          playful: '没有大问题啦～小问题我都写清楚了，没写就是没有！😉'
+        }
+      }
+    ]
+  },
+  // 购买意向
+  purchase: {
+    label: '🤝 购买意向',
+    templates: [
+      {
+        q: '我要了',
+        a: {
+          friendly: '太好了亲！马上下单哦，我给您改好价格～有任何问题拍之前问我就好，祝您购物愉快！',
+          professional: '感谢惠顾。请直接下单，如需优惠券或特殊备注请在订单中注明，我将在确认后第一时间发货。',
+          playful: '成交！🎉 快去下单吧，等着给你打包发货呢～'
+        }
+      },
+      {
+        q: '怎么交易？',
+        a: {
+          friendly: '亲，直接在闲鱼下单就行哦～付款后会生成订单，我按订单给您发货，全程有平台保障，放心！',
+          professional: '闲鱼平台交易，资金由平台托管，我将在确认收款后按订单信息发货，交易安全有保障。',
+          playful: '闲鱼下单就好啦！平台托管资金，超安全😊 就像在某宝买东西一样方便～'
+        }
+      },
+      {
+        q: '可以面交吗？',
+        a: {
+          friendly: '亲，不支持面交哦～我这边发货都是走平台的，方便又安全，您安心等待收货就好啦！',
+          professional: '本店统一通过闲鱼平台线上交易发货，不支持面交。请理解。',
+          playful: '不好意思呀亲，线上交易方便你我，还有平台保障，面交万一出问题就不好啦～ 🙏'
+        }
+      }
+    ]
+  },
+  // 售后相关
+  aftersale: {
+    label: '🔄 售后',
+    templates: [
+      {
+        q: '能退吗？',
+        a: {
+          friendly: '亲，支持7天无理由退换货哦！收到不满意可以退，来回运费您出哈～放心拍！',
+          professional: '本店支持7天无理由退换货（不影响二次销售），退货运费由买家承担。如有质量问题请联系客服。',
+          playful: '可以的呀！7天无理由，不满意就退～来回运费您出哦，但东西肯定没问题的 😄'
+        }
+      },
+      {
+        q: '坏了怎么办？',
+        a: {
+          friendly: '亲，收到后有任何问题第一时间联系我哦！如果是质量问题，我来承担运费给您退换～',
+          professional: '收到商品如有质量问题，请在签收后48小时内联系客服处理，提供照片证据，我们将为您安排退换并承担运费。',
+          playful: '放心！有问题来找我，质量问题我包退换来回运费 👊'
+        }
+      }
+    ]
+  },
+  // 物流相关
+  logistics: {
+    label: '📦 物流',
+    templates: [
+      {
+        q: '怎么还没到？',
+        a: {
+          friendly: '亲别急，我帮您查一下～快递时效一般3-5天，偏远地区可能稍慢。您也可以自己去查看物流哦 😊',
+          professional: '您的订单已发货，物流信息以下单页面显示为准。如超过正常时效，请提供订单号，我帮您核查。',
+          playful: '让我来看看！一般3-5天到，稍安勿躁哈～急的话自己点订单也能看物流 🚚'
+        }
+      },
+      {
+        q: '快递掉了怎么办？',
+        a: {
+          friendly: '亲，如果物流显示异常，请不要担心，我帮您联系快递公司催件，如果确认丢失会全额退款给您！',
+          professional: '如物流异常或丢件，请提供订单号，我司将向快递公司发起索赔，并在确认后全额退款。',
+          playful: '啊这！别慌，我来帮你催！如果真丢了算我的 🔥'
+        }
+      }
+    ]
+  },
+  // 寒暄
+  greeting: {
+    label: '👋 寒暄',
+    templates: [
+      {
+        q: '你好',
+        a: {
+          friendly: '你好呀亲！欢迎光临～有什么想要了解的尽管问我，随时在线为您服务 😊',
+          professional: '您好，欢迎咨询。本店商品均为正品，有任何问题均可咨询，感谢您的光临。',
+          playful: '嗨！来啦～看中什么直接说，我给你介绍介绍 ✨'
+        }
+      },
+      {
+        q: '在吗？',
+        a: {
+          friendly: '在的亲！有什么可以帮您的？😊',
+          professional: '您好，在的。请问有什么可以帮您？',
+          playful: '在在在！👋 有什么需要尽管说～'
+        }
+      }
+    ]
+  }
+};
+
+function getCategoryList() {
+  return Object.keys(TEMPLATES).map(k => ({ key: k, ...TEMPLATES[k] }));
+}
+
+/* ===================================================
+   生成回复（硬编码模板 MVP）
+=================================================== */
+function classifyMessage(msg) {
+  msg = msg.trim().toLowerCase();
+  if (!msg) return null;
+
+  const keywords = {
+    price: ['便宜', '便宜点', '便宜吗', '降价', '减价', '再便', '便宜些', '便宜点', '议价', '价', '价格', '包邮', '邮费'],
+    product: ['还卖', '还在', '卖吗', '发货', '实物', '图片', '瑕疵', '什么样', '怎么样', '是正品', '真的'],
+    purchase: ['我要', '我要了', '买了', '下单', '交易', '怎么买', '面交', '同城'],
+    aftersale: ['退', '退货', '换货', '坏了', '售后', '退款', '七天', '质量问题'],
+    logistics: ['到', '物流', '快递', '发货了', '还没到', '几天到', '多久'],
+    greeting: ['你好', '在吗', '您好', '在不在', '在嘛', '嗨', 'hello', 'hi']
+  };
+
+  let best = null, bestScore = 0;
+  for (const [cat, words] of Object.entries(keywords)) {
+    let score = 0;
+    for (const w of words) { if (msg.includes(w)) score++; }
+    if (score > bestScore) { bestScore = score; best = cat; }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+function generateReplies() {
+  const msg = document.getElementById('buyerMsg').value.trim();
+  if (!msg) { showToast('请输入买家消息'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> 生成中…';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const style = state.selectedStyle;
+    const category = classifyMessage(msg);
+    const area = document.getElementById('repliesArea');
+
+    let replies = [];
+
+    if (category && TEMPLATES[category]) {
+      const cat = TEMPLATES[category];
+      replies = cat.templates.map(t => ({ label: cat.label, text: t.a[style] }));
+    } else {
+      // 通用回复兜底
+      replies = [
+        { label: '🤝 友好回复', text: TEMPLATES.product.templates[0].a[style] },
+        { label: '📋 礼貌回复', text: TEMPLATES.greeting.templates[0].a[style] },
+        { label: '💡 专业回复', text: TEMPLATES.price.templates[0].a[style] }
+      ];
+    }
+
+    state.stats.replies++;
+    save('stats', state.stats);
+    renderStats();
+
+    area.innerHTML = '<div class="card-title">✨ 推荐回复（点击复制）</div>' +
+      replies.map((r, i) => `
+        <div class="reply-item">
+          <div class="reply-label">${r.label}</div>
+          <div class="reply-text">${escapeHtml(r.text)}</div>
+          <div class="reply-actions">
+            <button class="btn btn-primary btn-sm" onclick="copyText(${i}, '${category || 'general'}')">
+              📋 一键复制
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+    // 存储当前回复供复制
+    window._currentReplies = replies;
+
+    btn.innerHTML = '✨ 生成回复选项';
+    btn.disabled = false;
+  }, 600);
+}
+
+/* ===================================================
+   复制功能
+=================================================== */
+function copyText(index, category) {
+  const text = window._currentReplies[index].text;
+  navigator.clipboard.writeText(text).then(() => {
+    state.stats.copied++;
+    state.stats.saved += 1;
+    save('stats', state.stats);
+    renderStats();
+    showToast('✅ 已复制，粘贴到闲鱼发送！');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    state.stats.copied++;
+    state.stats.saved += 1;
+    save('stats', state.stats);
+    renderStats();
+    showToast('✅ 已复制！');
+  });
+}
+
+/* ===================================================
+   渲染统计
+=================================================== */
+function renderStats() {
+  document.getElementById('stat-replies').textContent = state.stats.replies;
+  document.getElementById('stat-copied').textContent = state.stats.copied;
+  document.getElementById('stat-saved').textContent = state.stats.saved;
+}
+
+/* ===================================================
+   渲染离线话术列表
+=================================================== */
+function renderFAQ() {
+  const list = document.getElementById('faqList');
+  const categories = getCategoryList();
+
+  const html = categories.map(cat => `
+    <div class="faq-item" onclick="handleFAQClick('${cat.key}')">
+      <div class="faq-tags"><span class="faq-tag">${cat.label}</span><span class="faq-tag">${cat.templates.length}条</span></div>
+    </div>
+  `).join('');
+
+  list.innerHTML = html;
+}
+
+/* ===================================================
+   FAQ 点击 → 弹出该分类的所有话术
+=================================================== */
+function handleFAQClick(catKey) {
+  const cat = TEMPLATES[catKey];
+  const style = state.selectedStyle;
+
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">${cat.label}</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    ${cat.templates.map((t, i) => `
+      <div class="reply-item" style="margin-bottom:10px;">
+        <div class="reply-label">Q: ${escapeHtml(t.q)}</div>
+        <div class="reply-text">${escapeHtml(t.a[style])}</div>
+        <div class="reply-actions" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="copyFAQReply('${catKey}', ${i})">📋 复制回复</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+  openModal();
+}
+
+function copyFAQReply(catKey, index) {
+  const style = state.selectedStyle;
+  const text = TEMPLATES[catKey].templates[index].a[style];
+  navigator.clipboard.writeText(text).then(() => {
+    state.stats.copied++;
+    state.stats.saved += 1;
+    save('stats', state.stats);
+    renderStats();
+    showToast('✅ 已复制！');
+  }).catch(() => showToast('复制失败，请手动选择复制'));
+}
+
+/* ===================================================
+   离线欢迎语
+=================================================== */
+const DEFAULT_WELCOME = '亲，感谢光临我的小店！看到消息了会第一时间回复您～本店所有商品如实描述，放心选购！如有急事可在闲鱼留言，看到必回 🙏';
+
+function openOfflineWelcome() {
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">🏠 离线欢迎语</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+      当你离线时，将此话术发给买家，让他们知道你会尽快回复。
+    </p>
+    <textarea class="input-area" id="offlineWelcomeInput" style="min-height:120px;">${escapeHtml(state.offlineWelcome || DEFAULT_WELCOME)}</textarea>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn btn-outline btn-sm" onclick="resetWelcome()">恢复默认</button>
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveWelcome()">保存</button>
+    </div>
+    <button class="btn btn-success btn-sm" style="margin-top:10px; width:100%;" onclick="copyWelcome()">📋 一键复制欢迎语</button>
+  `;
+  openModal();
+}
+
+function saveWelcome() {
+  state.offlineWelcome = document.getElementById('offlineWelcomeInput').value.trim();
+  save('offlineWelcome', state.offlineWelcome);
+  document.getElementById('offlineWelcomeDisplay').textContent = state.offlineWelcome;
+  closeModalForce();
+  showToast('✅ 欢迎语已保存');
+}
+
+function resetWelcome() {
+  document.getElementById('offlineWelcomeInput').value = DEFAULT_WELCOME;
+}
+
+function copyWelcome() {
+  const text = document.getElementById('offlineWelcomeInput').value.trim() || DEFAULT_WELCOME;
+  navigator.clipboard.writeText(text).then(() => {
+    state.stats.copied++;
+    state.stats.saved++;
+    save('stats', state.stats);
+    renderStats();
+    showToast('✅ 已复制！');
+  });
+}
+
+/* ===================================================
+   添加自定义话术
+=================================================== */
+function openAddFAQ() {
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">+ 添加自定义话术</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+      预设话术已足够日常使用，自定义功能暂未开放。<br>
+      如需扩展，可在设置中导入导出数据。
+    </p>
+    <button class="btn btn-primary btn-block" onclick="closeModalForce()">我知道了</button>
+  `;
+  openModal();
+}
+
+/* ===================================================
+   话术管理
+=================================================== */
+function openFAQManager() {
+  const categories = getCategoryList();
+  const modal = document.getElementById('modalContent');
+
+  let content = `
+    <div class="modal-header">
+      <div class="modal-title">📂 话术管理</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    <p style="font-size:12px; color:var(--text-light); margin-bottom:12px;">MVP版本，话术预置在代码中。接入AI后可自动生成更多回复。</p>
+  `;
+
+  categories.forEach(cat => {
+    content += `
+      <div style="margin-bottom:16px;">
+        <div class="card-title">${cat.label}</div>
+        ${cat.templates.map((t, i) => `
+          <div style="background:#FAFAFA; border-radius:8px; padding:10px; margin-bottom:6px;">
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Q: ${escapeHtml(t.q)}</div>
+            <div style="font-size:13px; color:var(--text); line-height:1.5;">${escapeHtml(t.a.friendly)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  });
+
+  modal.innerHTML = content;
+  openModal();
+}
+
+/* ===================================================
+   导入导出
+=================================================== */
+function openImportExport() {
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">📥 导入 / 导出设置</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px; line-height:1.6;">
+      导出当前数据为JSON文件，备份后可在其他设备导入。
+    </p>
+    <button class="btn btn-primary btn-block" onclick="exportData()" style="margin-bottom:10px;">📤 导出数据</button>
+    <button class="btn btn-outline btn-block" onclick="triggerImport()">📥 导入数据</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+  `;
+  openModal();
+}
+
+function exportData() {
+  const data = {
+    offlineWelcome: state.offlineWelcome,
+    stats: state.stats,
+    faqList: state.faqList,
+    aiConfig: state.aiConfig,
+    version: '1.0'
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'xianyu-ai-settings.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ 数据已导出');
+}
+
+function triggerImport() {
+  document.getElementById('importFile').click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.offlineWelcome !== undefined) {
+        state.offlineWelcome = data.offlineWelcome;
+        save('offlineWelcome', state.offlineWelcome);
+      }
+      if (data.stats) {
+        state.stats = data.stats;
+        save('stats', state.stats);
+      }
+      closeModalForce();
+      showToast('✅ 数据导入成功');
+      initUI();
+    } catch {
+      showToast('❌ 文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ===================================================
+   AI 配置（预览）
+=================================================== */
+function openAIConfig() {
+  const modal = document.getElementById('modalContent');
+  const enabled = state.aiConfig.enabled;
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">🤖 AI 配置</div>
+      <div class="modal-close" onclick="closeModalForce()">×</div>
+    </div>
+    <div class="card-title">服务商选择</div>
+    <div class="chip-group" style="margin-bottom:16px;">
+      <div class="chip ${state.aiConfig.provider === 'zhipu' ? 'selected' : ''}" onclick="setAIPovider('zhipu', this)">智谱 GLM-4</div>
+      <div class="chip ${state.aiConfig.provider === 'deepseek' ? 'selected' : ''}" onclick="setAIPovider('deepseek', this)">DeepSeek</div>
+    </div>
+    <div class="settings-label">API Key</div>
+    <input type="password" id="apiKeyInput" class="input-area" style="min-height:44px; height:44px; padding:10px 12px; font-size:14px;" value="${escapeHtml(state.aiConfig.apiKey || '')}" placeholder="输入你的 AI API Key">
+    <div style="font-size:11px; color:var(--text-light); margin:6px 0 16px;">
+      Key仅保存在本地，不会上传 · 智谱每月100万tokens免费额度
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveAIConfig()">保存 AI 配置</button>
+    <div class="card" style="margin-top:16px; background:var(--bg);">
+      <div style="font-size:12px; color:var(--text-secondary); line-height:1.7;">
+        <strong>AI 模式说明：</strong><br>
+        · 关闭时：使用预设话术模板（当前模式）<br>
+        · 开启后：根据买家消息 AI 实时生成回复，更智能、更贴合场景<br>
+        · API Key 获取：<br>
+        &nbsp;&nbsp;智谱：console.zhipuai.cn<br>
+        &nbsp;&nbsp;DeepSeek：platform.deepseek.com
+      </div>
+    </div>
+  `;
+  openModal();
+}
+
+function setAIPovider(p, el) {
+  document.querySelectorAll('#modalContent .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.aiConfig.provider = p;
+}
+
+function saveAIConfig() {
+  state.aiConfig.apiKey = document.getElementById('apiKeyInput').value.trim();
+  save('aiConfig', state.aiConfig);
+  closeModalForce();
+  showToast('✅ AI 配置已保存');
+}
+
+/* ===================================================
+   清空历史
+=================================================== */
+function clearHistory() {
+  if (!confirm('确定要清空今日统计吗？')) return;
+  state.stats = { replies: 0, copied: 0, saved: 0 };
+  save('stats', state.stats);
+  renderStats();
+  showToast('✅ 已清空');
+}
+
+function resetAll() {
+  if (!confirm('确定要重置所有设置？此操作不可恢复！')) return;
+  localStorage.clear();
+  state = {
+    selectedStyle: 'friendly',
+    stats: { replies: 0, copied: 0, saved: 0 },
+    faqList: [],
+    offlineWelcome: DEFAULT_WELCOME,
+    aiConfig: { provider: 'zhipu', apiKey: '', enabled: false }
+  };
+  save('offlineWelcome', state.offlineWelcome);
+  save('stats', state.stats);
+  save('aiConfig', state.aiConfig);
+  initUI();
+  showToast('✅ 已重置全部设置');
+}
+
+/* ===================================================
+   Modal 控制
+=================================================== */
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === e.currentTarget) closeModalForce();
+}
+
+function closeModalForce() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+/* ===================================================
+   初始化
+=================================================== */
+function initUI() {
+  // 加载数据
+  state.stats = load('stats', { replies: 0, copied: 0, saved: 0 });
+  state.offlineWelcome = load('offlineWelcome', DEFAULT_WELCOME);
+  state.faqList = load('faqList', []);
+  state.aiConfig = load('aiConfig', { provider: 'zhipu', apiKey: '', enabled: false });
+
+  // 渲染
+  renderStats();
+  renderFAQ();
+
+  // 离线欢迎语显示
+  document.getElementById('offlineWelcomeDisplay').textContent =
+    state.offlineWelcome || DEFAULT_WELCOME;
+}
+
+initUI();
+</script>
+</body>
+</html>
